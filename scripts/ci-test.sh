@@ -7,7 +7,7 @@ test_init() {
   source env/bin/activate
 
   pip install -U pip setuptools
-  pip install multi-agent-ale-py ale-py
+  pip install multi-agent-ale-py
 }
 
 test_cleanup() {
@@ -34,13 +34,19 @@ test_autorom() {
   if [ "$install_to_pkgs" = true ]; then
     # conditionally install to packages
     AutoROM --accept-license
+    python - <<'PYTHON'
+from pathlib import Path
+
+import multi_agent_ale_py
+
+rom = Path(multi_agent_ale_py.__file__).with_name("roms") / "pong.bin"
+assert rom.is_file() and rom.stat().st_size, rom
+PYTHON
   else
     # generic install
     AutoROM --accept-license --install-dir .
+    test -s pong.bin
   fi
-
-  # Print ROMs the ALE can find
-  python -c "import ale_py.roms as roms; print(roms.__all__)"
 
   # cleanup
   popd && rm -r roms
